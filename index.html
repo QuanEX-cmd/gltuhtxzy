@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市化知识闯关</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-box {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #2d3436;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .progress {
+            color: #636e72;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .score {
+            color: #0984e3;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 20px;
+            color: #2d3436;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #b2bec3;
+            border-radius: 8px;
+            background: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #dfe6e9;
+            border-color: #0984e3;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+        .option-btn.correct {
+            background: #55efc4;
+            border-color: #00b894;
+            color: white;
+        }
+        .option-btn.wrong {
+            background: #ff7675;
+            border-color: #d63031;
+            color: white;
+        }
+        .next-btn {
+            width: 100%;
+            padding: 15px;
+            background: #0984e3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+        }
+        .result-box {
+            display: none;
+            text-align: center;
+        }
+        .result-title {
+            font-size: 28px;
+            color: #2d3436;
+            margin-bottom: 20px;
+        }
+        .result-score {
+            font-size: 22px;
+            color: #0984e3;
+            margin-bottom: 30px;
+        }
+        .restart-btn {
+            padding: 12px 30px;
+            background: #0984e3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-box">
+        <h1>🏙️ 城市化知识闯关</h1>
+        <div class="progress">题目：<span id="current">1</span>/5</div>
+        <div class="score">得分：<span id="score">0</span></div>
+        
+        <div id="game-area">
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <button class="next-btn" id="nextBtn">下一题</button>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-title">🎉 闯关结束！</div>
+            <div class="result-score">你的最终得分：<span id="finalScore"></span>/5</div>
+            <button class="restart-btn" id="restartBtn">重新挑战</button>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据（围绕城市化主题）
+        const questions = [
+            {
+                question: "1. 城市化（Urbanization）的核心定义是什么？",
+                options: [
+                    "A. 城市人口向乡村迁移的过程",
+                    "B. 人口向城市集中、城市规模扩大、乡村变为城市的过程",
+                    "C. 城市建筑高度不断增加的过程",
+                    "D. 城市交通拥堵加剧的过程"
+                ],
+                answer: 1
+            },
+            {
+                question: "2. 以下哪项是城市化的主要标志？",
+                options: [
+                    "A. 城市面积扩大",
+                    "B. 城市人口增加",
+                    "C. 城市人口占总人口的比重上升",
+                    "D. 城市数量增多"
+                ],
+                answer: 2
+            },
+            {
+                question: "3. 推动城市化的主要动力是？",
+                options: [
+                    "A. 自然灾害",
+                    "B. 社会经济发展",
+                    "C. 人口自然增长",
+                    "D. 政策强制迁移"
+                ],
+                answer: 1
+            },
+            {
+                question: "4. 过度城市化可能带来的问题不包括以下哪项？",
+                options: [
+                    "A. 交通拥堵",
+                    "B. 住房紧张",
+                    "C. 环境恶化",
+                    "D. 教育资源过剩"
+                ],
+                answer: 3
+            },
+            {
+                question: "5. 逆城市化现象通常发生在？",
+                options: [
+                    "A. 城市化初期阶段",
+                    "B. 城市化中期加速阶段",
+                    "C. 城市化后期成熟阶段",
+                    "D. 所有阶段都会发生"
+                ],
+                answer: 2
+            }
+        ];
+
+        // 游戏变量
+        let currentIndex = 0;
+        let score = 0;
+
+        // 获取元素
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentEl = document.getElementById('current');
+        const scoreEl = document.getElementById('score');
+        const gameArea = document.getElementById('game-area');
+        const resultBox = document.getElementById('resultBox');
+        const finalScoreEl = document.getElementById('finalScore');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // 加载题目
+        function loadQuestion() {
+            const q = questions[currentIndex];
+            questionEl.textContent = q.question;
+            optionsEl.innerHTML = "";
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => selectOption(index);
+                optionsEl.appendChild(btn);
+            });
+            nextBtn.style.display = 'none';
+            currentEl.textContent = currentIndex + 1;
+        }
+
+        // 选择选项
+        function selectOption(index) {
+            const q = questions[currentIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (index === q.answer) {
+                buttons[index].classList.add('correct');
+                score++;
+                scoreEl.textContent = score;
+            } else {
+                buttons[index].classList.add('wrong');
+                buttons[q.answer].classList.add('correct');
+            }
+            nextBtn.style.display = 'block';
+        }
+
+        // 下一题
+        nextBtn.onclick = () => {
+            currentIndex++;
+            if (currentIndex >= questions.length) {
+                showResult();
+            } else {
+                loadQuestion();
+            }
+        };
+
+        // 显示结果
+        function showResult() {
+            gameArea.style.display = 'none';
+            resultBox.style.display = 'block';
+            finalScoreEl.textContent = score;
+        }
+
+        // 重新开始
+        restartBtn.onclick = () => {
+            currentIndex = 0;
+            score = 0;
+            scoreEl.textContent = score;
+            gameArea.style.display = 'block';
+            resultBox.style.display = 'none';
+            loadQuestion();
+        };
+
+        // 初始化
+        loadQuestion();
+    </script>
+</body>
+</html>
